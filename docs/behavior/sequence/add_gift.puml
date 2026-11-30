@@ -1,0 +1,31 @@
+@startuml
+actor "Пользователь" as User
+participant "Интерфейс" as UI
+participant "Контроллер" as Controller
+participant "Сервис подарков" as GiftService
+participant "База данных" as DB
+
+User -> UI: Вводит название и цену подарка
+activate UI
+UI -> Controller: POST /api/gifts (title, price)
+activate Controller
+Controller -> GiftService: createGift(giftData)
+activate GiftService
+GiftService -> GiftService: validateGiftData(giftData)
+alt Данные валидны
+    GiftService -> DB: INSERT INTO Gifts
+    activate DB
+    DB -> GiftService: gift_id
+    deactivate DB
+    GiftService -> Controller: Success(gift_id)
+    Controller -> UI: 201 Created
+    UI -> User: Показать новый подарок в списке
+else Данные невалидны
+    GiftService -> Controller: Error("Неверные данные")
+    Controller -> UI: 400 Bad Request
+    UI -> User: Показать ошибку
+end
+deactivate GiftService
+deactivate Controller
+deactivate UI
+@enduml
