@@ -1,0 +1,24 @@
+@startuml
+actor "Пользователь" as User
+participant "Интерфейс" as UI
+participant "Контроллер" as Controller
+participant "Сервис подарков" as GiftService
+participant "База данных" as DB
+
+User -> UI: Выбирает категорию/получателя для фильтра
+activate UI
+UI -> Controller: GET /api/gifts?category={id}
+activate Controller
+Controller -> GiftService: getGiftsByCategory(id)
+activate GiftService
+GiftService -> DB: SELECT * FROM Gifts JOIN Gift_Categories...
+activate DB
+DB -> GiftService: gifts_list
+deactivate DB
+GiftService -> Controller: GiftsListResponse
+deactivate GiftService
+Controller -> UI: 200 OK
+deactivate Controller
+UI -> User: Отобразить отфильтрованный список
+deactivate UI
+@enduml
