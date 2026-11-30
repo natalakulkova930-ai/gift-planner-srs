@@ -1,0 +1,29 @@
+@startuml
+actor "Пользователь" as User
+participant "Интерфейс" as UI
+participant "Контроллер" as Controller
+participant "Сервис подарков" as GiftService
+participant "Сервис бюджета" as BudgetService
+participant "База данных" as DB
+
+User -> UI: Ставит галочку "Куплено"
+activate UI
+UI -> Controller: PATCH /api/gifts/{id} (status: bought)
+activate Controller
+Controller -> GiftService: updateStatus(gift_id, "bought")
+activate GiftService
+GiftService -> DB: UPDATE Gifts SET status = 'bought'
+activate DB
+DB -> GiftService: success
+deactivate DB
+GiftService -> BudgetService: recalculateSpentAmount(user_id)
+activate BudgetService
+BudgetService -> DB: SELECT SUM(price) FROM Gifts WHERE status='bought'
+BudgetService -> Controller: BudgetUpdated(new_spent, balance)
+deactivate BudgetService
+Controller -> UI: 200 OK
+UI -> User: Зачеркнуть подарок и обновить бюджет
+deactivate GiftService
+deactivate Controller
+deactivate UI
+@enduml
