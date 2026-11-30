@@ -1,0 +1,28 @@
+@startuml
+left to right direction
+actor "Пользователь" as User
+
+rectangle "Планировщик подарков" {
+  usecase "Добавление получателя" as AddRecipient
+  usecase "Создание события" as AddEvent
+  usecase "Добавление идеи подарка" as AddGift
+  usecase "Отметка подарка как «Куплен»" as MarkBought
+  usecase "Просмотр списка подарков" as ViewGifts
+  usecase "Фильтрация подарков" as FilterGifts
+  usecase "Учет бюджета" as TrackBudget
+  
+  usecase "Валидация данных" as ValidateData
+  
+  AddRecipient .> ValidateData : include
+  AddGift .> ValidateData : include
+  AddGift .> TrackBudget : include
+  
+  ViewGifts <.. FilterGifts : extend
+}
+
+User -- AddRecipient
+User -- AddEvent
+User -- AddGift
+User -- MarkBought
+User -- ViewGifts
+@enduml
