@@ -1,0 +1,501 @@
+{
+  "info": {
+    "name": "Gift Planner API",
+    "description": "Postman collection for Gift Planner. API contract is a mock/testing contract aligned with database/schema.sql.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "https://YOUR_MOCK_ID.mock.pstmn.io"
+    },
+    {
+      "key": "user_id",
+      "value": "1"
+    },
+    {
+      "key": "recipient_id",
+      "value": "1"
+    },
+    {
+      "key": "event_id",
+      "value": "1"
+    },
+    {
+      "key": "gift_id",
+      "value": "1"
+    },
+    {
+      "key": "category_id",
+      "value": "1"
+    },
+    {
+      "key": "auth_token",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/login?username=natalia"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"natalia\",\n  \"password\": \"demo-password\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200',()=>pm.response.to.have.status(200));",
+                  "const d=pm.response.json(); pm.test('Token and user id exist',()=>{pm.expect(d.token).to.be.a('string');pm.expect(d.user_id).to.be.a('number');});",
+                  "if(pm.response.code===200){pm.environment.set('auth_token',d.token);pm.environment.set('user_id',String(d.user_id));}"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Success - Login",
+              "originalRequest": {
+                "method": "POST",
+                "url": "{{base_url}}/auth/login?username=natalia"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"token\": \"mock-auth-token-123\",\n  \"user_id\": 1,\n  \"username\": \"natalia\",\n  \"message\": \"Login successful\"\n}"
+            },
+            {
+              "name": "Error - Invalid credentials",
+              "originalRequest": {
+                "method": "POST",
+                "url": "{{base_url}}/auth/login?username=natalia"
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"error\": \"Invalid credentials\",\n  \"code\": \"AUTH_ERROR\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Gifts Management",
+      "item": [
+        {
+          "name": "Get All Gifts",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/gifts?recipient_id={{recipient_id}}&status=idea"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200',()=>pm.response.to.have.status(200));",
+                  "const d=pm.response.json(); pm.test('Gifts is an array',()=>pm.expect(d.gifts).to.be.an('array'));",
+                  "if(d.gifts.length){pm.environment.set('gift_id',String(d.gifts[0].gift_id));pm.expect(['idea','bought']).to.include(d.gifts[0].status);}"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Success - Gifts list",
+              "originalRequest": {
+                "method": "GET",
+                "url": "{{base_url}}/gifts?recipient_id={{recipient_id}}&status=idea"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"gifts\": [\n    {\n      \"gift_id\": 1,\n      \"title\": \"Роман «Мастер и Маргарита»\",\n      \"price\": 1500,\n      \"status\": \"idea\",\n      \"recipient_id\": 1,\n      \"event_id\": 1,\n      \"category_ids\": [\n        1\n      ]\n    },\n    {\n      \"gift_id\": 2,\n      \"title\": \"Умные часы\",\n      \"price\": 12000,\n      \"status\": \"idea\",\n      \"recipient_id\": 2,\n      \"event_id\": 2,\n      \"category_ids\": [\n        2\n      ]\n    }\n  ]\n}"
+            },
+            {
+              "name": "Success - Empty list",
+              "originalRequest": {
+                "method": "GET",
+                "url": "{{base_url}}/gifts?recipient_id={{recipient_id}}&status=idea"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"gifts\": []\n}"
+            }
+          ]
+        },
+        {
+          "name": "Create Gift",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/gifts"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Настольная игра\",\n  \"price\": 3200,\n  \"status\": \"idea\",\n  \"recipient_id\": 1,\n  \"event_id\": 1,\n  \"category_ids\": [\n    1\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201',()=>pm.response.to.have.status(201));",
+                  "const d=pm.response.json();pm.test('Created gift id is numeric',()=>pm.expect(d.gift_id).to.be.a('number'));",
+                  "if(d.gift_id)pm.environment.set('gift_id',String(d.gift_id));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Success - Gift created",
+              "originalRequest": {
+                "method": "POST",
+                "url": "{{base_url}}/gifts"
+              },
+              "status": "Created",
+              "code": 201,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"gift_id\": 3,\n  \"message\": \"Gift created successfully\"\n}"
+            },
+            {
+              "name": "Error - Validation failed",
+              "originalRequest": {
+                "method": "POST",
+                "url": "{{base_url}}/gifts"
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"error\": \"Validation failed\",\n  \"code\": \"VALIDATION_ERROR\",\n  \"details\": {\n    \"title\": \"Title is required\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update Gift",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/gifts/{{gift_id}}"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"bought\",\n  \"price\": 1500\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200',()=>pm.response.to.have.status(200));",
+                  "pm.test('Updated confirmation',()=>pm.expect(pm.response.json().message).to.include('updated'));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Success - Gift updated",
+              "originalRequest": {
+                "method": "PATCH",
+                "url": "{{base_url}}/gifts/{{gift_id}}"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Gift updated\",\n  \"gift_id\": 1,\n  \"status\": \"bought\"\n}"
+            },
+            {
+              "name": "Error - Gift not found",
+              "originalRequest": {
+                "method": "PATCH",
+                "url": "{{base_url}}/gifts/{{gift_id}}"
+              },
+              "status": "Not Found",
+              "code": 404,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"error\": \"Gift not found\",\n  \"code\": \"NOT_FOUND\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Delete Gift",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/gifts/{{gift_id}}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 or 204',()=>pm.expect([200,204]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Success - Gift deleted",
+              "originalRequest": {
+                "method": "DELETE",
+                "url": "{{base_url}}/gifts/{{gift_id}}"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Gift deleted\",\n  \"gift_id\": 1\n}"
+            },
+            {
+              "name": "Error - Gift not found",
+              "originalRequest": {
+                "method": "DELETE",
+                "url": "{{base_url}}/gifts/{{gift_id}}"
+              },
+              "status": "Not Found",
+              "code": 404,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"error\": \"Gift not found\",\n  \"code\": \"NOT_FOUND\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Recipients and Events",
+      "item": [
+        {
+          "name": "Get Recipients",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/recipients?user_id={{user_id}}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200',()=>pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Success - Recipients",
+              "originalRequest": {
+                "method": "GET",
+                "url": "{{base_url}}/recipients?user_id={{user_id}}"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"recipients\": [\n    {\n      \"recipient_id\": 1,\n      \"name\": \"Мама\",\n      \"birthday\": \"1970-05-15\",\n      \"notes\": \"Любит книги и цветы\",\n      \"user_id\": 1\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Events",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/events?recipient_id={{recipient_id}}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200',()=>pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Success - Events",
+              "originalRequest": {
+                "method": "GET",
+                "url": "{{base_url}}/events?recipient_id={{recipient_id}}"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"events\": [\n    {\n      \"event_id\": 1,\n      \"event_name\": \"День рождения мамы\",\n      \"event_date\": \"2026-05-15\",\n      \"recipient_id\": 1\n    }\n  ]\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Categories",
+      "item": [
+        {
+          "name": "Get Categories",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/categories?include_deleted=false"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200',()=>pm.response.to.have.status(200));",
+                  "pm.test('Categories is an array',()=>pm.expect(pm.response.json().categories).to.be.an('array'));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Success - Categories",
+              "originalRequest": {
+                "method": "GET",
+                "url": "{{base_url}}/categories?include_deleted=false"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"categories\": [\n    {\n      \"category_id\": 1,\n      \"name\": \"Книги\",\n      \"description\": \"Художественная и профессиональная литература\"\n    },\n    {\n      \"category_id\": 2,\n      \"name\": \"Электроника\",\n      \"description\": \"Гаджеты, аксессуары\"\n    }\n  ]\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
